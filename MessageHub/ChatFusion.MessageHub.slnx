@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="../Shared/ChatFusion.Shared.csproj" />
+  <Project Path="Data/ChatFusion.MessageHub.Data.csproj" />
+  <Project Path="Worker/ChatFusion.MessageHub.Worker.csproj" />
+  <Project Path="Migrator/ChatFusion.MessageHub.Migrator.csproj" />
+</Solution>
