@@ -102,3 +102,43 @@ location ^~ /telegram-adapter/api/ {
     proxy_set_header X-Forwarded-Proto $scheme;
     proxy_pass http://telegram_adapter_svc;
 }
+
+# MAX Adapter public routes.
+
+location = /max-adapter {
+    return 308 /max-adapter/;
+}
+
+location = /max-adapter/ {
+    return 308 /max-adapter/scalar/;
+}
+
+location = /max-adapter/scalar {
+    return 308 /max-adapter/scalar/;
+}
+
+location ~ ^/max-adapter/(scalar|openapi)(/.*)?$ {
+    rewrite ^/max-adapter/(.*)$ /$1 break;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header Accept-Encoding "";
+    proxy_pass http://max_adapter_svc;
+
+    sub_filter_types application/json;
+    sub_filter_once off;
+    sub_filter '/openapi/v1.json' '/max-adapter/openapi/v1.json';
+    sub_filter '"url":"openapi/v1.json"' '"url":"/max-adapter/openapi/v1.json"';
+    sub_filter '"http://chatfusion.csharp-warriors.ru/docs/max"' '"https://chatfusion.csharp-warriors.ru/max-adapter"';
+    sub_filter '"https://chatfusion.csharp-warriors.ru/docs/max"' '"https://chatfusion.csharp-warriors.ru/max-adapter"';
+    sub_filter '"http://chatfusion.csharp-warriors.ru/"' '"https://chatfusion.csharp-warriors.ru/max-adapter"';
+    sub_filter '"https://chatfusion.csharp-warriors.ru/"' '"https://chatfusion.csharp-warriors.ru/max-adapter"';
+    sub_filter '"http://chatfusion.csharp-warriors.ru"' '"https://chatfusion.csharp-warriors.ru/max-adapter"';
+    sub_filter '"https://chatfusion.csharp-warriors.ru"' '"https://chatfusion.csharp-warriors.ru/max-adapter"';
+}
+
+location ^~ /max-adapter/api/ {
+    rewrite ^/max-adapter/(api/.*)$ /$1 break;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_pass http://max_adapter_svc;
+}

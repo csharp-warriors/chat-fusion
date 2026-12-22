@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.Docker.Sdk">
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>f82d4605-2d50-4ae3-82a6-974f5f821526</ProjectGuid>
+    <DockerTargetOS>Linux</DockerTargetOS>
+    <ProjectVersion>2.1</ProjectVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include=".env.example" />
+    <None Include="docker-compose.yml" />
+  </ItemGroup>
+</Project>
