@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace ChatFusion.MaxAdapter.Api.Options;
+namespace ChatFusion.Shared.Options;
 
 /// <summary>
 /// Настройки подключения к Kafka

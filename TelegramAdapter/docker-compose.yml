@@ -3,8 +3,8 @@ name: chatfusion-telegram-adapter
 services:
   telegram-adapter:
     build:
-      context: .
-      dockerfile: Api/Dockerfile
+      context: ..
+      dockerfile: TelegramAdapter/Api/Dockerfile
     image: chatfusion/telegram-adapter:dev
     container_name: telegram-adapter
     environment:

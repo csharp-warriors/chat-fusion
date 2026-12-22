@@ -1,5 +1,5 @@
 using ChatFusion.TelegramAdapter.Api.Models.Telegram;
-using ChatFusion.TelegramAdapter.Api.Options;
+using ChatFusion.Shared.Options;
 using ChatFusion.TelegramAdapter.Api.Services;
 using Confluent.Kafka;
 using Microsoft.AspNetCore.Mvc;

@@ -3,8 +3,8 @@ name: chatfusion-max-adapter
 services:
   max-adapter:
     build:
-      context: .
-      dockerfile: Api/Dockerfile
+      context: ..
+      dockerfile: MaxAdapter/Api/Dockerfile
     image: chatfusion/max-adapter:dev
     container_name: max-adapter
     environment:

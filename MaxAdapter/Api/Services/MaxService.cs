@@ -4,35 +4,13 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Unicode;
 using ChatFusion.MaxAdapter.Api.Models.Max;
-using ChatFusion.MaxAdapter.Api.Options;
+using ChatFusion.Shared.Options;
+using ChatFusion.Shared.Services;
 using Confluent.Kafka;
 using Microsoft.Extensions.Options;
 using StackExchange.Redis;
 
 namespace ChatFusion.MaxAdapter.Api.Services;
-
-/// <summary>
-/// Результат обработки webhook-а
-/// </summary>
-public enum WebhookHandleResult
-{
-    /// <summary>
-    /// Сообщение опубликовано
-    /// </summary>
-    Published,
-    /// <summary>
-    /// В событии нет нового сообщения
-    /// </summary>
-    NoMessage,
-    /// <summary>
-    /// Сообщение отправлено ботом
-    /// </summary>
-    SkippedBot,
-    /// <summary>
-    /// Сообщение уже обрабатывалось
-    /// </summary>
-    Duplicate
-}
 
 /// <summary>
 /// Сервис обработки сообщений MAX

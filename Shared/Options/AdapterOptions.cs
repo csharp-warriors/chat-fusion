@@ -1,9 +1,9 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace ChatFusion.MaxAdapter.Api.Options;
+namespace ChatFusion.Shared.Options;
 
 /// <summary>
-/// Настройки MAX адаптера
+/// Настройки адаптера
 /// </summary>
 public sealed class AdapterOptions
 {
@@ -19,7 +19,7 @@ public sealed class AdapterOptions
     #region Properties
 
     /// <summary>
-    /// Базовый URL MAX Bot API
+    /// Базовый URL Bot API
     /// </summary>
     [Required, Url]
     public string BaseUrl { get; set; } = string.Empty;

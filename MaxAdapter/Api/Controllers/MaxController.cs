@@ -1,5 +1,5 @@
 using ChatFusion.MaxAdapter.Api.Models.Max;
-using ChatFusion.MaxAdapter.Api.Options;
+using ChatFusion.Shared.Options;
 using ChatFusion.MaxAdapter.Api.Services;
 using Confluent.Kafka;
 using Microsoft.AspNetCore.Mvc;

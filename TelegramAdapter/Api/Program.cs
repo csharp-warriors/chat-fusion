@@ -1,4 +1,4 @@
-using ChatFusion.TelegramAdapter.Api.Options;
+using ChatFusion.Shared.Options;
 using ChatFusion.TelegramAdapter.Api.Services;
 using Confluent.Kafka;
 using Microsoft.Extensions.Options;

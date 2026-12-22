@@ -12,10 +12,12 @@ EXPOSE 8081
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
-COPY ["Api/ChatFusion.MaxAdapter.Api.csproj", "Api/"]
-RUN dotnet restore "./Api/ChatFusion.MaxAdapter.Api.csproj"
-COPY . .
-WORKDIR "/src/Api"
+COPY ["MaxAdapter/Api/ChatFusion.MaxAdapter.Api.csproj", "MaxAdapter/Api/"]
+COPY ["Shared/ChatFusion.Shared.csproj", "Shared/"]
+RUN dotnet restore "./MaxAdapter/Api/ChatFusion.MaxAdapter.Api.csproj"
+COPY Shared/ Shared/
+COPY MaxAdapter/Api/ MaxAdapter/Api/
+WORKDIR "/src/MaxAdapter/Api"
 RUN dotnet build "./ChatFusion.MaxAdapter.Api.csproj" -c $BUILD_CONFIGURATION -o /app/build
 
 # This stage is used to publish the service project to be copied to the final stage

@@ -12,10 +12,12 @@ EXPOSE 8081
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
-COPY ["Api/ChatFusion.TelegramAdapter.Api.csproj", "Api/"]
-RUN dotnet restore "./Api/ChatFusion.TelegramAdapter.Api.csproj"
-COPY . .
-WORKDIR "/src/Api"
+COPY ["TelegramAdapter/Api/ChatFusion.TelegramAdapter.Api.csproj", "TelegramAdapter/Api/"]
+COPY ["Shared/ChatFusion.Shared.csproj", "Shared/"]
+RUN dotnet restore "./TelegramAdapter/Api/ChatFusion.TelegramAdapter.Api.csproj"
+COPY Shared/ Shared/
+COPY TelegramAdapter/Api/ TelegramAdapter/Api/
+WORKDIR "/src/TelegramAdapter/Api"
 RUN dotnet build "./ChatFusion.TelegramAdapter.Api.csproj" -c $BUILD_CONFIGURATION -o /app/build
 
 # This stage is used to publish the service project to be copied to the final stage
