@@ -4,6 +4,7 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Unicode;
 using ChatFusion.MaxAdapter.Api.Models.Max;
+using ChatFusion.Shared.Models;
 using ChatFusion.Shared.Options;
 using ChatFusion.Shared.Services;
 using Confluent.Kafka;
@@ -74,10 +75,16 @@ public sealed class MaxService(IConnectionMultiplexer redis, IProducer<string, s
             return WebhookHandleResult.Duplicate;
         }
 
+        var sender = message.Sender;
+        var incoming = new IncomingChatMessage(
+            Channel, chatId, messageId, message.Recipient?.ChatType,
+            sender is null ? null : new IncomingChatSender(sender.Id.ToString(), sender.FirstName, sender.LastName, sender.Username),
+            message.Body?.Text, message.Timestamp);
+
         var kafkaMessage = new Message<string, string>
         {
             Key = $"{Channel}:{chatId}",
-            Value = JsonSerializer.Serialize(update, JsonOptions),
+            Value = JsonSerializer.Serialize(incoming, JsonOptions),
             Headers = new Headers { { "source", Encoding.UTF8.GetBytes(Channel) } }
         };
 

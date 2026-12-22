@@ -4,6 +4,7 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Unicode;
 using ChatFusion.TelegramAdapter.Api.Models.Telegram;
+using ChatFusion.Shared.Models;
 using ChatFusion.Shared.Options;
 using ChatFusion.Shared.Services;
 using Confluent.Kafka;
@@ -74,10 +75,15 @@ public sealed class TelegramService(IConnectionMultiplexer redis, IProducer<stri
             return WebhookHandleResult.Duplicate;
         }
 
+        var sender = message.From;
+        var incoming = new IncomingChatMessage(Channel, chatId, messageId, message.Chat.Type,
+            sender is null ? null : new IncomingChatSender(sender.Id.ToString(), sender.FirstName, sender.LastName, sender.Username),
+            message.Text ?? message.Caption, checked(message.Date * 1000));
+
         var kafkaMessage = new Message<string, string>
         {
             Key = $"{Channel}:{chatId}",
-            Value = JsonSerializer.Serialize(update, JsonOptions),
+            Value = JsonSerializer.Serialize(incoming, JsonOptions),
             Headers = new Headers {{ "source", Encoding.UTF8.GetBytes(Channel) }}
         };
 
