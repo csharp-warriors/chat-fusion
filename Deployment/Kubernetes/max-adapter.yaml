@@ -33,13 +33,15 @@ spec:
         app.kubernetes.io/part-of: chatfusion
     spec:
       enableServiceLinks: false
+      imagePullSecrets:
+        - name: chatfusion-registry-pull
       securityContext:
         runAsNonRoot: true
         seccompProfile:
           type: RuntimeDefault
       containers:
         - name: max-adapter
-          image: chatfusion/max-adapter:0.1.0
+          image: registry.puchnin.com.ru/root/chatfusion-images/max-adapter@sha256:24e0c214db8d3d73d2f78c77c68a2ef162a27a81333af348040635ffc9999575
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

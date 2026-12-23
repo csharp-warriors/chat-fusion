@@ -33,13 +33,15 @@ spec:
         app.kubernetes.io/part-of: chatfusion
     spec:
       enableServiceLinks: false
+      imagePullSecrets:
+        - name: chatfusion-registry-pull
       securityContext:
         runAsNonRoot: true
         seccompProfile:
           type: RuntimeDefault
       containers:
         - name: telegram-adapter
-          image: chatfusion/telegram-adapter:0.2.3
+          image: registry.puchnin.com.ru/root/chatfusion-images/telegram-adapter@sha256:2dad8f45ce0439deaab9da5a9cda1fc229866416bedc931dddf9616ea41266a9
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
