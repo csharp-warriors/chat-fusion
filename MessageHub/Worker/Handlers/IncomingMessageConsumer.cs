@@ -98,7 +98,7 @@ public sealed class IncomingMessageConsumer(IServiceScopeFactory scopeFactory, I
         var sender = incoming.Sender;
         if (sender is null)
         {
-            return $"Неизвестный отправитель из {platformName}\n\n{incoming.Text}";
+            return $"Неизвестный отправитель пишет в {platformName}\n\n{incoming.Text}";
         }
 
         var name = string.Join(" ", new[] { sender.FirstName?.Trim(), sender.LastName?.Trim() }.Where(part => !string.IsNullOrWhiteSpace(part)));
@@ -114,6 +114,6 @@ public sealed class IncomingMessageConsumer(IServiceScopeFactory scopeFactory, I
             name = $"Пользователь {sender.ExternalUserId}";
         }
 
-        return $"{name} из {platformName}\n\n{incoming.Text}";
+        return $"{name} пишет в {platformName}\n\n{incoming.Text}";
     }
 }
