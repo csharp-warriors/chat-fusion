@@ -27,7 +27,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: worker
-          image: registry.puchnin.com.ru/root/chatfusion-images/message-hub@sha256:6f2064608b8c805da9b2f053f4679a4a1389ea6462fd1c40c308598ccfd4d2ca
+          image: registry.puchnin.com.ru/root/chatfusion-images/message-hub@sha256:48aca4315415b9fd326923a1e2914b8799c72bd47f433f3dde31dec57ff9f761
           imagePullPolicy: IfNotPresent
           env:
             - name: DOTNET_ENVIRONMENT

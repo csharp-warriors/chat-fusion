@@ -51,12 +51,12 @@ public sealed class IncomingMessageConsumer(IServiceScopeFactory scopeFactory, I
                         using var scope = scopeFactory.CreateScope();
                         var db = scope.ServiceProvider.GetRequiredService<HubDbContext>();
                         var messageId = await scope.ServiceProvider.GetRequiredService<IncomingMessageHandler>().HandleAsync(incoming, stoppingToken);
-                        var source = await db.ChatPlatforms.SingleAsync(x => x.Platform.Code == incoming.Channel && x.ExternalChatId == incoming.ExternalChatId, stoppingToken);
+                        var source = await db.ChatPlatforms.Include(x => x.Platform).SingleAsync(x => x.Platform.Code == incoming.Channel && x.ExternalChatId == incoming.ExternalChatId, stoppingToken);
                         var destinations = await db.ChatPlatforms.Include(x => x.Platform).Where(x => x.ChatId == source.ChatId && x.Id != source.Id && x.IsActive).ToListAsync(stoppingToken);
 
                         foreach (var destination in destinations)
                         {
-                            var outgoing = new OutgoingChatMessage(messageId, destination.ExternalChatId, incoming.Text);
+                            var outgoing = new OutgoingChatMessage(messageId, destination.ExternalChatId, FormatText(incoming, source.Platform.Name));
                             await producer.ProduceAsync($"chat.outgoing.{destination.Platform.Code}", new Message<string, string> { Key = destination.ExternalChatId, Value = JsonSerializer.Serialize(outgoing) }, stoppingToken);
                         }
 
@@ -80,5 +80,40 @@ public sealed class IncomingMessageConsumer(IServiceScopeFactory scopeFactory, I
         { 
             consumer.Close(); 
         }
+    }
+
+    /// <summary>
+    /// Добавляет к тексту имя отправителя и название исходной платформы
+    /// </summary>
+    /// <param name="incoming">Входящее сообщение</param>
+    /// <param name="platformName">Название исходной платформы</param>
+    /// <returns>Текст сообщения с именем отправителя и названием платформы</returns>
+    private static string? FormatText(IncomingChatMessage incoming, string platformName)
+    {
+        if (string.IsNullOrWhiteSpace(incoming.Text))
+        {
+            return incoming.Text;
+        }
+
+        var sender = incoming.Sender;
+        if (sender is null)
+        {
+            return $"Неизвестный отправитель из {platformName}\n\n{incoming.Text}";
+        }
+
+        var name = string.Join(" ", new[] { sender.FirstName?.Trim(), sender.LastName?.Trim() }.Where(part => !string.IsNullOrWhiteSpace(part)));
+        var username = sender.Username?.Trim().TrimStart('@');
+
+        if (!string.IsNullOrWhiteSpace(username))
+        {
+            name = string.IsNullOrWhiteSpace(name) ? $"@{username}" : $"{name} (@{username})";
+        }
+
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            name = $"Пользователь {sender.ExternalUserId}";
+        }
+
+        return $"{name} из {platformName}\n\n{incoming.Text}";
     }
 }
