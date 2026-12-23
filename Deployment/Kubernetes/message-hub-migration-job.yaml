@@ -1,0 +1,47 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  generateName: message-hub-migrate-
+  labels:
+    app.kubernetes.io/name: message-hub-migrator
+    app.kubernetes.io/part-of: chatfusion
+spec:
+  backoffLimit: 2
+  activeDeadlineSeconds: 300
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: message-hub-migrator
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      imagePullSecrets:
+        - name: chatfusion-registry-pull
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: migrator
+          image: registry.puchnin.com.ru/root/chatfusion-images/message-hub-migrator@sha256:826b3922a4dd7e77d5f3c3dd61edbb1d9fc7a60e04fedb81342e726bd93877d1
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: DOTNET_ENVIRONMENT
+              value: Production
+            - name: ConnectionStrings__MessageHub
+              valueFrom:
+                secretKeyRef:
+                  name: message-hub-db
+                  key: connection-string
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 384Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]

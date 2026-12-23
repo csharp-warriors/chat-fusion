@@ -1,0 +1,55 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: message-hub
+  labels:
+    app.kubernetes.io/name: message-hub
+    app.kubernetes.io/part-of: chatfusion
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: message-hub
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: message-hub
+        app.kubernetes.io/part-of: chatfusion
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      imagePullSecrets:
+        - name: chatfusion-registry-pull
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: worker
+          image: registry.puchnin.com.ru/root/chatfusion-images/message-hub@sha256:61c360930f26c72055cc52ef3538bf5eeced02984756529a939ae8466123fce5
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: DOTNET_ENVIRONMENT
+              value: Production
+            - name: ConnectionStrings__MessageHub
+              valueFrom:
+                secretKeyRef:
+                  name: message-hub-db
+                  key: connection-string
+            - name: KafkaOptions__BootstrapServers
+              value: "kafka:9092"
+            - name: KafkaOptions__IncomingTopic
+              value: "chat.incoming"
+            - name: ConsumerOptions__GroupId
+              value: message-hub
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 384Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
