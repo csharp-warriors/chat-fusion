@@ -6,4 +6,5 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
+  <ItemGroup><Compile Remove="Consumers/OutgoingMessageConsumer.cs" /></ItemGroup>
 </Project>

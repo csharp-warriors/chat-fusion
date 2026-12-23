@@ -28,5 +28,9 @@ RUN dotnet publish "./ChatFusion.MaxAdapter.Api.csproj" -c $BUILD_CONFIGURATION 
 # This stage is used in production or when running from VS in regular mode (Default when not using the Debug configuration)
 FROM base AS final
 WORKDIR /app
+USER root
+COPY MaxAdapter/Api/certs/russian-trusted-root-ca.crt /usr/local/share/ca-certificates/russian-trusted-root-ca.crt
+RUN update-ca-certificates
+USER $APP_UID
 COPY --from=publish /app/publish .
 ENTRYPOINT ["dotnet", "ChatFusion.MaxAdapter.Api.dll"]

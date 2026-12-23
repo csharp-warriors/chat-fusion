@@ -41,7 +41,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: telegram-adapter
-          image: registry.puchnin.com.ru/root/chatfusion-images/telegram-adapter@sha256:2dad8f45ce0439deaab9da5a9cda1fc229866416bedc931dddf9616ea41266a9
+          image: registry.puchnin.com.ru/root/chatfusion-images/telegram-adapter@sha256:51a88e6efc751354f31f6ebfcac2e2723833ac30ad1bfb20314352db7561310a
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

@@ -24,4 +24,5 @@
     <ProjectReference Include="../../Shared/ChatFusion.Shared.csproj" />
   </ItemGroup>
 
+  <ItemGroup><Compile Include="../../Shared/Consumers/OutgoingMessageConsumer.cs" Link="Consumers/OutgoingMessageConsumer.cs" /></ItemGroup>
 </Project>

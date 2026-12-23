@@ -10,13 +10,13 @@ namespace ChatFusion.MessageHub.Data.Handlers;
 public sealed class IncomingMessageHandler(HubDbContext db)
 {
     /// <summary>
-    /// Сохраняет сообщение
+    /// Сохраняет сообщение и возвращает его идентификатор
     /// </summary>
     /// <param name="incoming">Входящее сообщение из Kafka</param>
     /// <param name="cancellationToken">Токен отмены</param>
-    /// <returns>Задача сохранения сообщения</returns>
+    /// <returns>Идентификатор сохранённого сообщения</returns>
     /// <exception cref="InvalidDataException">Не заданы обязательные идентификаторы сообщения</exception>
-    public async Task HandleAsync(IncomingChatMessage incoming, CancellationToken cancellationToken)
+    public async Task<Guid> HandleAsync(IncomingChatMessage incoming, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(incoming.Channel) || string.IsNullOrWhiteSpace(incoming.ExternalChatId) || string.IsNullOrWhiteSpace(incoming.ExternalMessageId) || (incoming.Sender is not null && string.IsNullOrWhiteSpace(incoming.Sender.ExternalUserId)))
         {
@@ -25,7 +25,6 @@ public sealed class IncomingMessageHandler(HubDbContext db)
 
         var created = DateTimeOffset.FromUnixTimeMilliseconds(incoming.Timestamp);
         var platform = await db.Platforms.SingleOrDefaultAsync(x => x.Code == incoming.Channel, cancellationToken);
-
         if (platform is null)
         {
             platform = new Platform { Name = incoming.Channel, Code = incoming.Channel };
@@ -38,9 +37,13 @@ public sealed class IncomingMessageHandler(HubDbContext db)
             chatPlatform = new ChatPlatform { Platform = platform, ExternalChatId = incoming.ExternalChatId, Chat = new Chat() };
             db.ChatPlatforms.Add(chatPlatform);
         }
-        else if (await db.MessagePlatforms.AnyAsync(x => x.ChatPlatformId == chatPlatform.Id && x.ExternalMessageId == incoming.ExternalMessageId, cancellationToken))
+        else
         {
-            return;
+            var existing = await db.MessagePlatforms.Where(x => x.ChatPlatformId == chatPlatform.Id && x.ExternalMessageId == incoming.ExternalMessageId).Select(x => (Guid?)x.MessageId).SingleOrDefaultAsync(cancellationToken);
+            if (existing.HasValue)
+            {
+                return existing.Value;
+            }
         }
 
         UserPlatform? sender = null;
@@ -59,5 +62,6 @@ public sealed class IncomingMessageHandler(HubDbContext db)
         var message = new ChatMessage { Chat = chatPlatform.Chat, OriginPlatform = platform, UserPlatform = sender, Text = incoming.Text, Created = created };
         db.MessagePlatforms.Add(new MessagePlatform { Message = message, ChatPlatform = chatPlatform, ExternalMessageId = incoming.ExternalMessageId });
         await db.SaveChangesAsync(cancellationToken);
+        return message.Id;
     }
 }

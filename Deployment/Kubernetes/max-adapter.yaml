@@ -41,7 +41,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: max-adapter
-          image: registry.puchnin.com.ru/root/chatfusion-images/max-adapter@sha256:24e0c214db8d3d73d2f78c77c68a2ef162a27a81333af348040635ffc9999575
+          image: registry.puchnin.com.ru/root/chatfusion-images/max-adapter@sha256:a834b3c8edcdf3b96a3396412a5d2c3817825b09e335ed6bd3eec962e9c2fc64
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

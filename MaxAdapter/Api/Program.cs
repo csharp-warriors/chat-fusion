@@ -8,6 +8,7 @@ using StackExchange.Redis;
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddOptions<AdapterOptions>()
     .Bind(builder.Configuration.GetSection(AdapterOptions.SectionName))
+    .Validate(o => !string.IsNullOrWhiteSpace(o.Token), "Не задан токен бота")
     .ValidateDataAnnotations()
     .ValidateOnStart();
 
@@ -42,6 +43,8 @@ builder.Services.AddSingleton<IProducer<string, string>>(sp =>
 });
 
 builder.Services.AddScoped<MaxService>();
+builder.Services.AddHttpClient("bot").RemoveAllLoggers();
+builder.Services.AddHostedService<MaxOutgoingConsumer>();
 
 builder.Services.AddProblemDetails();
 builder.Services.AddControllers();
